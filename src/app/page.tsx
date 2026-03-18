@@ -12,7 +12,7 @@ export default function HomePage() {
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
   // Simulated dynamic traveler count
-  const travelerCount = Math.floor(Math.random() * 50) + 10;
+  const travelerCount = 42; // Constant during SSR/Hydration to avoid mismatch
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

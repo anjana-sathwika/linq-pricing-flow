@@ -27,22 +27,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        if (!auth) {
+            setLoading(false);
+            return;
+        }
+
         const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-            if (fbUser) {
-                const userDoc = await getDoc(doc(db, 'users', fbUser.uid));
-                if (userDoc.exists()) {
-                    setUser(userDoc.data() as User);
-                } else {
-                    // New user
-                    const newUser: User = {
-                        uid: fbUser.uid,
-                        name: fbUser.displayName || 'Anonymous',
-                        photoURL: fbUser.photoURL || '',
-                        rating: 5,
-                        wallet: 0,
-                    };
-                    await setDoc(doc(db, 'users', fbUser.uid), newUser);
-                    setUser(newUser);
+            if (fbUser && db) {
+                try {
+                    const userDoc = await getDoc(doc(db, 'users', fbUser.uid));
+                    if (userDoc.exists()) {
+                        setUser(userDoc.data() as User);
+                    } else {
+                        // New user
+                        const newUser: User = {
+                            uid: fbUser.uid,
+                            name: fbUser.displayName || 'Anonymous',
+                            photoURL: fbUser.photoURL || '',
+                            rating: 5,
+                            wallet: 0,
+                        };
+                        await setDoc(doc(db, 'users', fbUser.uid), newUser);
+                        setUser(newUser);
+                    }
+                } catch (error) {
+                    console.error("Error fetching user doc:", error);
                 }
             } else {
                 setUser(null);
@@ -54,7 +63,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, []);
 
     const logout = async () => {
-        await auth.signOut();
+        if (auth) await auth.signOut();
     };
 
     const useFreeUnlock = async () => {
