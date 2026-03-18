@@ -6,8 +6,9 @@ import { ChevronLeft, Filter, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mockRides } from '@/lib/mockData';
 import RideCard from '@/components/RideCard';
+import { Suspense } from 'react';
 
-export default function RidesPage() {
+function RidesContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const source = searchParams.get('source');
@@ -96,5 +97,13 @@ export default function RidesPage() {
                 )}
             </AnimatePresence>
         </div>
+    );
+}
+
+export default function RidesPage() {
+    return (
+        <Suspense fallback={<div className="py-12 text-center font-bold">Loading rides...</div>}>
+            <RidesContent />
+        </Suspense>
     );
 }
